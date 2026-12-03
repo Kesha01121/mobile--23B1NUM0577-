@@ -3,6 +3,7 @@ import '../core/catalog_utils.dart';
 import '../data/sample_products.dart';
 import '../models/product.dart';
 import '../widgets/product_card.dart';
+import 'package:go_router/go_router.dart';
 
 class CatalogScreen extends StatefulWidget {
   final List<Product> products;
@@ -106,7 +107,13 @@ class _CatalogScreenState extends State<CatalogScreen> {
                           final product = visible[index];
                           return ProductCard(
                             product: product,
-                            onTap: () => widget.onProductTap?.call(product),
+                            onTap: () {
+                              if (widget.onProductTap != null) {
+                                widget.onProductTap!(product);
+                              } else {
+                                context.push('/product/${product.id}');
+                              }
+                            },
                           );
                         },
                       );

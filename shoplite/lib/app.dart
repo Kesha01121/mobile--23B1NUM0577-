@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
+import 'core/router.dart';
 import 'core/theme.dart';
-import 'screens/home_shell.dart';
+import 'providers/cart_provider.dart';
+import 'providers/favorites_provider.dart';
+import 'providers/settings_provider.dart';
 
 class ShopLiteApp extends StatefulWidget {
   const ShopLiteApp({super.key});
@@ -11,20 +16,32 @@ class ShopLiteApp extends StatefulWidget {
 }
 
 class _ShopLiteAppState extends State<ShopLiteApp> {
-  ThemeMode _themeMode = ThemeMode.light;
+  // Router-ийг build() дотор үүсгэвэл rebuild бүрт навигацийн төлөв алга болно.
+  late final GoRouter _router = createRouter();
+
+  @override
+  void dispose() {
+    _router.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'ShopLite',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
-      themeMode: _themeMode,
-      home: HomeShell(
-        darkMode: _themeMode == ThemeMode.dark,
-        onDarkModeChanged: (value) =>
-            setState(() => _themeMode = value ? ThemeMode.dark : ThemeMode.light),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => CartProvider()),
+        ChangeNotifierProvider(create: (_) => FavoritesProvider()),
+        ChangeNotifierProvider(create: (_) => SettingsProvider()),
+      ],
+      child: Consumer<SettingsProvider>(
+        builder: (context, settings, _) => MaterialApp.router(
+          title: 'ShopLite',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light(),
+          darkTheme: AppTheme.dark(),
+          themeMode: settings.themeMode,
+          routerConfig: _router,
+        ),
       ),
     );
   }
