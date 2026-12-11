@@ -1,7 +1,7 @@
 # Standalone GitHub Actions grading. GitHub Classroom is not required.
 # Keep this filename when copying the next lab's workflow into the student repo.
 # The teacher must verify test/workflow integrity at the submitted commit.
-name: ShopLite Lab 3 checks
+name: ShopLite Lab 4 checks
 
 on:
   push:
@@ -39,7 +39,7 @@ jobs:
         id: grading
         env:
           GRADING_CONFIG: >-
-            {"lab":3,"directory":"shoplite","groups":[{"id":"g1","name":"Lab 3 · 1. CartProvider","points":5,"kind":"test","tool":"flutter","arguments":["test","test/lab3_test.dart","--reporter","json","--timeout","5m","--plain-name","1. CartProvider"],"minimum":1},{"id":"g2","name":"Lab 3 · 2. Favorites, Settings","points":4,"kind":"test","tool":"flutter","arguments":["test","test/lab3_test.dart","--reporter","json","--timeout","5m","--plain-name","2. Favorites, Settings"],"minimum":1},{"id":"g3","name":"Lab 3 · 3. Router","points":5,"kind":"test","tool":"flutter","arguments":["test","test/lab3_test.dart","--reporter","json","--timeout","5m","--plain-name","3. Router"],"minimum":1},{"id":"g4","name":"Lab 3 · 4. Дэлгэрэнгүй дэлгэц","points":5,"kind":"test","tool":"flutter","arguments":["test","test/lab3_test.dart","--reporter","json","--timeout","5m","--plain-name","4. Дэлгэрэнгүй дэлгэц"],"minimum":1},{"id":"g5","name":"Lab 3 · 5. Сагсны дэлгэц","points":6,"kind":"test","tool":"flutter","arguments":["test","test/lab3_test.dart","--reporter","json","--timeout","5m","--plain-name","5. Сагсны дэлгэц"],"minimum":1}]}
+            {"lab":4,"directory":"shoplite","groups":[{"id":"g1","name":"Lab 4 · 1. Модель","points":2,"kind":"test","tool":"flutter","arguments":["test","test/lab4_test.dart","--reporter","json","--timeout","5m","--plain-name","1. Модель"],"minimum":1},{"id":"g2","name":"Lab 4 · 2. ProductRepository","points":7,"kind":"test","tool":"flutter","arguments":["test","test/lab4_test.dart","--reporter","json","--timeout","5m","--plain-name","2. ProductRepository"],"minimum":1},{"id":"g3","name":"Lab 4 · 3. AuthRepository","points":4,"kind":"test","tool":"flutter","arguments":["test","test/lab4_test.dart","--reporter","json","--timeout","5m","--plain-name","3. AuthRepository"],"minimum":1},{"id":"g4","name":"Lab 4 · 4. Validators","points":2,"kind":"test","tool":"flutter","arguments":["test","test/lab4_test.dart","--reporter","json","--timeout","5m","--plain-name","4. Validators"],"minimum":1},{"id":"g5","name":"Lab 4 · 5. CatalogProvider","points":5,"kind":"test","tool":"flutter","arguments":["test","test/lab4_test.dart","--reporter","json","--timeout","5m","--plain-name","5. CatalogProvider"],"minimum":1},{"id":"g6","name":"Lab 4 · 6. Дэлгэц","points":5,"kind":"test","tool":"flutter","arguments":["test","test/lab4_test.dart","--reporter","json","--timeout","5m","--plain-name","6. Дэлгэц"],"minimum":1}]}
         run: |
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $false
@@ -121,7 +121,7 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          name: lab-3-grading-${{ github.run_id }}-${{ github.run_attempt }}
+          name: lab-4-grading-${{ github.run_id }}-${{ github.run_attempt }}
           path: .grading-results/
           include-hidden-files: true
           if-no-files-found: ignore

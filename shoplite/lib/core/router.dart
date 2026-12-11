@@ -2,11 +2,10 @@ import 'package:go_router/go_router.dart';
 
 import '../screens/cart_screen.dart';
 import '../screens/catalog_screen.dart';
-// ignore: unused_import
 import '../screens/favorites_screen.dart';
 import '../screens/home_screen.dart';
 import '../screens/home_shell.dart';
-// ignore: unused_import
+import '../screens/login_screen.dart';
 import '../screens/product_detail_screen.dart';
 import '../screens/profile_screen.dart';
 
@@ -16,8 +15,9 @@ import '../screens/profile_screen.dart';
 ///   /catalog        Каталог   │ StatefulShellRoute — NavigationBar-тай,
 ///   /cart           Сагс      │ таб бүр өөрийн Navigator, төлөвтэй
 ///   /profile        Профайл   ┘
-///   /product/:id    Дэлгэрэнгүй (NavigationBar-гүй, бүтэн дэлгэц)   ← TODO C1
-///   /favorites      Дуртай бараа                                    ← TODO C2
+///   /product/:id    Дэлгэрэнгүй (NavigationBar-гүй, бүтэн дэлгэц)
+///   /favorites      Дуртай бараа
+///   /login          Нэвтрэх (?from=/буцах/зам)
 GoRouter createRouter({String initialLocation = '/'}) {
   return GoRouter(
     initialLocation: initialLocation,
@@ -39,22 +39,20 @@ GoRouter createRouter({String initialLocation = '/'}) {
           ]),
         ],
       ),
-      // TODO C1: GoRoute(path: '/product/:id', ...) — ShellRoute-ийн ГАДНА.
-      //   state.pathParameters['id']-г int болго (int.tryParse; буруу бол -1)
-      //   → ProductDetailScreen(productId: ...)
       GoRoute(
         path: '/product/:id',
-        builder: (context, state) {
-          final id = int.tryParse(state.pathParameters['id'] ?? ' ') ?? -1;
-          return ProductDetailScreen(productId: id);
-        },
+        builder: (context, state) => ProductDetailScreen(
+          productId: int.tryParse(state.pathParameters['id'] ?? '') ?? -1,
         ),
-              // TODO C2: GoRoute(path: '/favorites', ...) → const FavoritesScreen()
-
-        GoRoute(
-          path: '/favorites',
-          builder: (context, state) => const FavoritesScreen(),
-          ),
+      ),
+      GoRoute(
+        path: '/favorites',
+        builder: (context, state) => const FavoritesScreen(),
+      ),
+      GoRoute(
+        path: '/login',
+        builder: (context, state) => LoginScreen(from: state.uri.queryParameters['from']),
+      ),
     ],
   );
-} 
+}

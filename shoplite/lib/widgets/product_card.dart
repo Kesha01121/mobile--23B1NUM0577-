@@ -7,11 +7,13 @@ import 'rating_stars.dart';
 class ProductCard extends StatelessWidget {
   final Product product;
   final VoidCallback? onTap;
+  final Object? heroTag;
 
   const ProductCard({
     super.key,
     required this.product,
     this.onTap,
+    this.heroTag,
   });
 
   @override
@@ -31,7 +33,9 @@ class ProductCard extends StatelessWidget {
               child: Stack(
                 children: [
                   Positioned.fill(
-                    child: ProductImage(url: product.thumbnail),
+                    child: heroTag == null
+                        ? ProductImage(url: product.thumbnail)
+                        : Hero(tag: heroTag!, child: ProductImage(url: product.thumbnail)),
                   ),
                   if (hasDiscount)
                     Positioned(
