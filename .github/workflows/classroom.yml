@@ -1,7 +1,7 @@
 # Standalone GitHub Actions grading. GitHub Classroom is not required.
 # Keep this filename when copying the next lab's workflow into the student repo.
 # The teacher must verify test/workflow integrity at the submitted commit.
-name: ShopLite Lab 4 checks
+name: ShopLite Lab 5 checks
 
 on:
   push:
@@ -30,6 +30,9 @@ jobs:
         with:
           channel: stable
           cache: true
+      - name: Install SQLite for FFI tests
+        shell: bash
+        run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
 
       - name: Install packages
         working-directory: shoplite
@@ -39,7 +42,7 @@ jobs:
         id: grading
         env:
           GRADING_CONFIG: >-
-            {"lab":4,"directory":"shoplite","groups":[{"id":"g1","name":"Lab 4 · 1. Модель","points":2,"kind":"test","tool":"flutter","arguments":["test","test/lab4_test.dart","--reporter","json","--timeout","5m","--plain-name","1. Модель"],"minimum":1},{"id":"g2","name":"Lab 4 · 2. ProductRepository","points":7,"kind":"test","tool":"flutter","arguments":["test","test/lab4_test.dart","--reporter","json","--timeout","5m","--plain-name","2. ProductRepository"],"minimum":1},{"id":"g3","name":"Lab 4 · 3. AuthRepository","points":4,"kind":"test","tool":"flutter","arguments":["test","test/lab4_test.dart","--reporter","json","--timeout","5m","--plain-name","3. AuthRepository"],"minimum":1},{"id":"g4","name":"Lab 4 · 4. Validators","points":2,"kind":"test","tool":"flutter","arguments":["test","test/lab4_test.dart","--reporter","json","--timeout","5m","--plain-name","4. Validators"],"minimum":1},{"id":"g5","name":"Lab 4 · 5. CatalogProvider","points":5,"kind":"test","tool":"flutter","arguments":["test","test/lab4_test.dart","--reporter","json","--timeout","5m","--plain-name","5. CatalogProvider"],"minimum":1},{"id":"g6","name":"Lab 4 · 6. Дэлгэц","points":5,"kind":"test","tool":"flutter","arguments":["test","test/lab4_test.dart","--reporter","json","--timeout","5m","--plain-name","6. Дэлгэц"],"minimum":1}]}
+            {"lab":5,"directory":"shoplite","groups":[{"id":"g1","name":"Lab 5 · 1. Order модель","points":4,"kind":"test","tool":"flutter","arguments":["test","test/lab5_test.dart","--reporter","json","--timeout","5m","--plain-name","1. Order модель"],"minimum":1},{"id":"g2","name":"Lab 5 · 2. OrderDao (SQLite)","points":6,"kind":"test","tool":"flutter","arguments":["test","test/lab5_test.dart","--reporter","json","--timeout","5m","--plain-name","2. OrderDao (SQLite)"],"minimum":1},{"id":"g3","name":"Lab 5 · 3. shared_preferences","points":4,"kind":"test","tool":"flutter","arguments":["test","test/lab5_test.dart","--reporter","json","--timeout","5m","--plain-name","3. shared_preferences"],"minimum":1},{"id":"g4","name":"Lab 5 · 4. Токен ба auto-login","points":5,"kind":"test","tool":"flutter","arguments":["test","test/lab5_test.dart","--reporter","json","--timeout","5m","--plain-name","4. Токен ба auto-login"],"minimum":1},{"id":"g5","name":"Lab 5 · 5. Захиалгын форм ба түүх","points":6,"kind":"test","tool":"flutter","arguments":["test","test/lab5_test.dart","--reporter","json","--timeout","5m","--plain-name","5. Захиалгын форм ба түүх"],"minimum":1}]}
         run: |
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $false
@@ -121,7 +124,7 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          name: lab-4-grading-${{ github.run_id }}-${{ github.run_attempt }}
+          name: lab-5-grading-${{ github.run_id }}-${{ github.run_attempt }}
           path: .grading-results/
           include-hidden-files: true
           if-no-files-found: ignore

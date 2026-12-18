@@ -1,26 +1,53 @@
-import 'package:go_router/go_router.dart';
+// Лаборатори 5 — Даалгавар D4. /checkout, /orders замууд ба redirect.
+// (Лаб 4-ийн router.dart-ыг энэ файлаар солино — Лаб 3–4-ийн замууд хэвээр.)
 
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+
+import '../providers/auth_provider.dart';
 import '../screens/cart_screen.dart';
 import '../screens/catalog_screen.dart';
+import '../screens/checkout_screen.dart';
 import '../screens/favorites_screen.dart';
 import '../screens/home_screen.dart';
 import '../screens/home_shell.dart';
 import '../screens/login_screen.dart';
+import '../screens/orders_screen.dart';
 import '../screens/product_detail_screen.dart';
 import '../screens/profile_screen.dart';
+
+/// Нэвтрээгүй хэрэглэгч орж болохгүй замууд.
+const protectedPaths = {'/checkout', '/orders'};
 
 /// Аппын бүх зам.
 ///
 ///   /               Нүүр      ┐
-///   /catalog        Каталог   │ StatefulShellRoute — NavigationBar-тай,
-///   /cart           Сагс      │ таб бүр өөрийн Navigator, төлөвтэй
+///   /catalog        Каталог   │ StatefulShellRoute — NavigationBar-тай
+///   /cart           Сагс      │
 ///   /profile        Профайл   ┘
-///   /product/:id    Дэлгэрэнгүй (NavigationBar-гүй, бүтэн дэлгэц)
+///   /product/:id    Дэлгэрэнгүй
 ///   /favorites      Дуртай бараа
 ///   /login          Нэвтрэх (?from=/буцах/зам)
-GoRouter createRouter({String initialLocation = '/'}) {
+///   /checkout       Захиалах          ┐ нэвтрээгүй бол
+///   /orders         Захиалгын түүх    ┘ /login?from=... руу
+///
+/// [auth] өгөгдвөл нэвтрэх / гарах бүрт redirect-ийг дахин шалгана.
+GoRouter createRouter({String initialLocation = '/', AuthProvider? auth}) {
   return GoRouter(
     initialLocation: initialLocation,
+    refreshListenable: auth,
+    redirect: (context, state) {
+      // TODO 5.3 Нэвтрээгүй (auth ?? context.read<AuthProvider>()).isLoggedIn == false
+      //   бөгөөд state.uri.path нь protectedPaths-д байвал
+      //   Uri(path: '/login', queryParameters: {'from': path}).toString() буцаа.
+      //   (context.read-д package:provider/provider.dart import хэрэгтэй.)
+      final path = state.uri.path;
+      final loggedIn = (auth ?? context.read<AuthProvider>()).isLoggedIn;
+      if (!loggedIn && protectedPaths.contains(path)) {
+        return Uri(path: '/login', queryParameters: {'from': path}).toString();
+      }
+      return null; // өөрчлөхгүй
+    },
     routes: [
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => HomeShell(navigationShell: shell),
@@ -52,6 +79,14 @@ GoRouter createRouter({String initialLocation = '/'}) {
       GoRoute(
         path: '/login',
         builder: (context, state) => LoginScreen(from: state.uri.queryParameters['from']),
+      ),
+      GoRoute(
+        path: '/checkout',
+        builder: (context, state) => const CheckoutScreen(),
+      ),
+      GoRoute(
+        path: '/orders',
+        builder: (context, state) => const OrdersScreen(),
       ),
     ],
   );

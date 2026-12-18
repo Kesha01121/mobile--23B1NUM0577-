@@ -1,6 +1,7 @@
 // Лаборатори 3 · Даалгавар E — сагс (/cart).
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../models/cart.dart';
@@ -45,11 +46,19 @@ class CartScreen extends StatelessWidget {
                       'Нийт:',
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
+                    const SizedBox(width: 8),
                     Text(
                       cart.totalPrice.asPrice,
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
+                    ),
+                    const Spacer(),
+                    FilledButton.icon(
+                      key: const Key('cart-checkout'),
+                      onPressed: () => context.push('/checkout'),
+                      icon: const Icon(Icons.payment),
+                      label: const Text('Захиалах'),
                     ),
                   ],
                 ),

@@ -39,6 +39,11 @@ class ProfileScreen extends StatelessWidget {
             ),
           const Divider(),
           ListTile(
+            leading: const Icon(Icons.receipt_long_outlined),
+            title: const Text('Миний захиалгууд'),
+            onTap: () => context.push('/orders'),
+          ),
+          ListTile(
             leading: const Icon(Icons.favorite_outline),
             title: const Text('Дуртай бараа'),
             trailing: Text('$favoriteCount'),
