@@ -1,0 +1,42 @@
+rules_version = '2';
+
+// ShopLite — Cloud Firestore Security Rules (Лаб 6)
+// Firebase Console → Firestore Database → Rules таб руу хуулж Publish дарна.
+//
+// Зарчим: хэрэглэгч зөвхөн өөрийн users/{uid} мод руу хандана.
+// Бусад бүх зам анхдагчаар хаалттай.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+
+    match /users/{uid} {
+      // fcmTokens массив, tokensUpdatedAt
+      allow read, write: if isOwner(uid);
+
+      match /favorites/{productId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && request.resource.data.id is int
+          && request.resource.data.title is string
+          && request.resource.data.price is number;
+      }
+
+      match /orders/{orderId} {
+        allow read: if isOwner(uid);
+        // TODO G1. Дээрх favorites-ийн жишээгээр өгөгдлийг шалга:
+        //   status нь 5 төлвийн нэг (in [...]), items нь хоосон биш list,
+        //   total нь 0-ээс их тоо. Rules Playground-оор туршаад тайланд screenshot.
+        allow create, update: if isOwner(uid)
+          && request.resource.data.status in ['pending', 'paid', 'shipped', 'delivered', 'cancelled']
+          && request.resource.data.items is list
+          && request.resource.data.items.size() > 0
+          && request.resource.data.total is number
+          && request.resource.data.total > 0;
+        // Захиалгын түүхийг устгахгүй — зөвхөн цуцална (status = cancelled).
+        allow delete: if false;
+      }
+    }
+  }
+}

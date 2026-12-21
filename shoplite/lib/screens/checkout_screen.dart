@@ -12,7 +12,9 @@ import '../models/order.dart';
 import '../models/product.dart';
 import '../providers/auth_provider.dart';
 import '../providers/cart_provider.dart';
+import '../providers/cloud_orders_provider.dart';
 import '../providers/orders_provider.dart';
+import '../widgets/cloud_status_banner.dart';
 
 /// /checkout — захиалгын форм (нэвтэрсэн хэрэглэгчид).
 class CheckoutScreen extends StatefulWidget {
@@ -44,6 +46,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     // await-ийн өмнө context-оос хэрэгтэй бүхнийг авна (await-ийн дараа context ашиглахгүй).
     final cart = context.read<CartProvider>();
     final orders = context.read<OrdersProvider>();
+    final cloudOrders = context.read<CloudOrdersProvider?>();
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
 
@@ -62,6 +65,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       delivery: _delivery,
     ));
     cart.clear();
+    if (cloudOrders?.uid != null) cloudOrders!.upload(order);
     messenger.showSnackBar(SnackBar(content: Text('Захиалга #${order.id} амжилттай')));
     router.go('/orders');
   }
@@ -142,6 +146,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               label: 'Нийт',
               value: (itemsTotal + _delivery.fee).asPrice,
               bold: true,
+            ),
+            CloudStatusBanner(
+              signedIn: (email) => 'Захиалга үүлэнд ч хадгалагдана ($email)',
+              signedOut: 'Захиалга зөвхөн энэ төхөөрөмжид хадгалагдана — үүлэнд нэвтрэх',
+              margin: const EdgeInsets.only(top: 16),
             ),
           ],
         ),

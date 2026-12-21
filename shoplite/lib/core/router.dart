@@ -1,10 +1,13 @@
 // Лаборатори 5 — Даалгавар D4. /checkout, /orders замууд ба redirect.
 // (Лаб 4-ийн router.dart-ыг энэ файлаар солино — Лаб 3–4-ийн замууд хэвээр.)
 
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/auth_provider.dart';
+import '../providers/cloud_auth_provider.dart';
+import '../screens/account_screen.dart';
 import '../screens/cart_screen.dart';
 import '../screens/catalog_screen.dart';
 import '../screens/checkout_screen.dart';
@@ -32,17 +35,19 @@ const protectedPaths = {'/checkout', '/orders'};
 ///   /orders         Захиалгын түүх    ┘ /login?from=... руу
 ///
 /// [auth] өгөгдвөл нэвтрэх / гарах бүрт redirect-ийг дахин шалгана.
-GoRouter createRouter({String initialLocation = '/', AuthProvider? auth}) {
+GoRouter createRouter({String initialLocation = '/', AuthProvider? auth, CloudAuthProvider? cloud}) {
   return GoRouter(
     initialLocation: initialLocation,
-    refreshListenable: auth,
+    refreshListenable: Listenable.merge([auth, cloud]),
     redirect: (context, state) {
       // TODO 5.3 Нэвтрээгүй (auth ?? context.read<AuthProvider>()).isLoggedIn == false
       //   бөгөөд state.uri.path нь protectedPaths-д байвал
       //   Uri(path: '/login', queryParameters: {'from': path}).toString() буцаа.
       //   (context.read-д package:provider/provider.dart import хэрэгтэй.)
       final path = state.uri.path;
-      final loggedIn = (auth ?? context.read<AuthProvider>()).isLoggedIn;
+      final shopLite = (auth ?? context.read<AuthProvider>()).isLoggedIn;
+      final firebase = (cloud ?? context.read<CloudAuthProvider?>())?.isSignedIn ?? false;
+      final loggedIn = shopLite || firebase;
       if (!loggedIn && protectedPaths.contains(path)) {
         return Uri(path: '/login', queryParameters: {'from': path}).toString();
       }
@@ -87,6 +92,10 @@ GoRouter createRouter({String initialLocation = '/', AuthProvider? auth}) {
       GoRoute(
         path: '/orders',
         builder: (context, state) => const OrdersScreen(),
+      ),
+      GoRoute(
+        path: '/account',
+        builder: (context, state) => const AccountScreen(),
       ),
     ],
   );
