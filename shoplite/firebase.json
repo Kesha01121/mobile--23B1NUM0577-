@@ -1,1 +1,24 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"shoplite-23b1num0577","appId":"1:638705165233:android:6d1e22bfeca691623b5390","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"shoplite-23b1num0577","configurations":{"android":"1:638705165233:android:6d1e22bfeca691623b5390"}}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "shoplite-23b1num0577",
+          "appId": "1:638705165233:android:6d1e22bfeca691623b5390",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "shoplite-23b1num0577",
+          "configurations": {
+            "android": "1:638705165233:android:6d1e22bfeca691623b5390"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  }
+}

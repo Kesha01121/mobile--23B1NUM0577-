@@ -73,10 +73,10 @@
 
 | Нөхцөл | Юу харагдсан бэ? |
 |---|---|
-| Airplane mode асаагаад каталогийг доош татах (refresh) | |
-| Airplane mode асаалттай байхад шинэ бараа нээх | |
-| Airplane mode унтраагаад "Дахин оролдох" дарах | |
-| Хайлтад "zzzz" гэж бичих | |
+| Airplane mode асаагаад каталогийг доош татах (refresh) | Бараанууд алга болж, "Интернэт холболтоо шалгана уу." мессеж, "Дахин оролдох" товч гарсан |
+| Airplane mode асаалттай байхад шинэ бараа нээх | Дэлгэрэнгүй дэлгэц нээгдсэн, барааны оронд мөн ижил мессеж, "Дахин оролдох" товч гарсан |
+| Airplane mode унтраагаад "Дахин оролдох" дарах | Бараанууд дахин ачаалагдсан |
+| Хайлтад "zzzz" гэж бичих | "Бараа олдсонгүй" гэж гарсан, "Дахин оролдох" товч байхгүй |
 
 ### Асуулт
 
@@ -159,3 +159,72 @@
    > Токен нь хүнийх биш, төхөөрөмжийн хаяг. Хасахгүй бол өөр хүн тэр утсанд нэвтэрсэн ч өмнөх хэрэглэгчид илгээсэн мэдэгдэл (захиалгын мэдээлэл г.м.) энэ утсанд ирнэ. `bindUser` хэрэглэгч солигдоход хуучин uid-аас `arrayRemove`, шинэ uid-д `arrayUnion` хийдэг (тест 5.2).
 5. Мэдэгдлийн `data.route`-ийг шалгалгүйгээр `router.go()`-д дамжуулбал ямар эрсдэлтэй вэ?
    > Мэдэгдлийн `data`-г илгээгч бүрэн удирддаг. Шалгахгүй бол дурын зам, жишээ нь гадаад URL эсвэл аппын дотоод дэлгэц рүү шилжүүлж, хэрэглэгчийг төөрөгдүүлэх эсвэл апп унах эрсдэлтэй. `routeFromData` зөвхөн зөвшөөрөгдсөн жагсаалт болон `^/product/\d+$` загварт таарсан замыг буцааж, бусад үед `null` өгдөг (allow-list).
+
+
+---
+
+## Эцсийн төсөл (v1.0)
+
+ShopLite — бараа үзэх, хайх, сагслах, захиалах онлайн дэлгүүрийн апп. Барааг dummyjson.com-оос авч, захиалгыг утсанд (SQLite) болон үүлэнд (Firestore) хадгална.
+
+### Screenshot
+
+| Каталог | Дэлгэрэнгүй | Сагс |
+|---|---|---|
+| ![](screenshots/catalog.png) | ![](screenshots/detail.png) | ![](screenshots/cart.png) |
+
+| Захиалгын форм | Захиалгын түүх | Харанхуй горим |
+|---|---|---|
+| ![](screenshots/checkout.png) | ![](screenshots/orders.png) | ![](screenshots/dark.png) |
+
+### Ажиллуулах
+
+    cd shoplite
+    flutter pub get
+    flutter run              # emulator / утас
+    flutter test             # бүх тест
+    flutter build apk --release --split-per-abi
+
+Туршилтын хэрэглэгч (dummyjson.com): **emilys** / **emilyspass**
+
+### Архитектур
+
+    lib/
+    ├── main.dart, app.dart   # эхлэл: Firebase, SQLite-ийг нээж, provider-уудыг холбоно
+    ├── core/                 # router, theme, формын шалгалт, туслах функц
+    ├── models/               # Product, Cart, Order, OrderStatus, User
+    ├── data/                 # ApiClient ба repository-ууд (REST API)
+    │   ├── local/            # SQLite (захиалга), secure storage (токен)
+    │   └── firebase/         # Auth, Firestore, FCM
+    ├── providers/            # төлөв (ChangeNotifier)
+    ├── screens/              # бүтэн дэлгэцүүд
+    └── widgets/              # дахин ашиглах жижиг виджетүүд
+
+- **Presentation** (screens, widgets, providers): дэлгэцийг зурж, хэрэглэгчийн үйлдлийг хүлээн авч, төлвийг хадгална.
+- **Domain** (models): барааны үнэ, сагс, захиалгын дүн, төлөв зэрэг бизнес дүрэм; Flutter-ийн UI-аас хамаарахгүй.
+- **Data** (data, data/local, data/firebase): өгөгдөл хаанаас ирж, хаана хадгалагдахыг мэддэг цорын ганц давхарга.
+
+Өгөгдлийн урсгал: `Screen → Provider → Repository / DAO → API, SQLite, Firestore`.
+
+### Өөрийн тест (test/own/)
+
+| Файл | Төрөл | Юуг шалгадаг вэ |
+|---|---|---|
+| `example_test.dart` | unit | Захиалгын төлөв pending → paid → shipped → delivered дарааллаар шилжинэ |
+| `validators_test.dart` | unit | Утас 8 оронтой, 6–9-өөр эхэлнэ; хаяг 10-аас доошгүй тэмдэгт |
+| `models_test.dart` | unit | JSON-ий дутуу талбар, захиалгын нийт дүн, барааны шүүлт |
+| `cart_provider_test.dart` | unit | Ижил барааны тоо нэмэгдэж UI-д мэдэгдэнэ; нөөцөөс хэтэрвэл сагс өөрчлөгдөхгүй |
+| `widgets_test.dart` | widget | ProductCard-ийн хөнгөлөлт ба "Дууссан", ErrorView-ийн "Дахин оролдох", хоосон сагс |
+| `catalog_provider_test.dart` | mocktail | Хуурамч repository-оор эхний хуудас ачаалах, алдааны төлөв |
+
+`flutter test test/own/`: 14 тест, бүгд ✓ · `flutter analyze`: No issues found!
+
+### Мэдэгдэж буй дутагдал, цааш хийх зүйл
+
+- `package:flutter/material.dart` хуучирсан тухай сануулгыг (`deprecated_member_use`) `analysis_options.yaml`-д унтраасан. `material_ui` руу шилжүүлж туршихад Лаб 4–5-ын 6 тест унасан тул апп, тестийг хамтад нь шилжүүлэх шаардлагатай.
+- Сагс зөвхөн санах ойд байдаг тул апп хаагдахад арилна.
+- Бодит төлбөр байхгүй; захиалгыг paid, shipped болгох админ хэсэг хийгээгүй.
+- `HomeScreen`, `ProductDetailScreen` нь provider-гүйгээр repository-г шууд дууддаг.
+- `Order`, `CloudUser` модель Firebase-ийн төрөл ашигладаг тул domain давхарга бүрэн бие даасан биш.
+- Хоёр төхөөрөмжийн хооронд синхрончлол, онгоцны горимд захиалга өгөхийг туршаагүй.
+- APK debug түлхүүрээр гарын үсэг зурагдсан, анхны icon-той; Play Store-д гаргахад өөрийн keystore хэрэгтэй.
